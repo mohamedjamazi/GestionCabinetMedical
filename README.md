@@ -1,6 +1,6 @@
 # Gestion du cabinet médical
 
-Projet Django 5.2, Python 3.12, classe 3A17. Base SQLite locale `3A17.sqlite3`.
+Projet Django 5.2, Python 3.12, classe 3A9. Base SQLite locale `3A9.sqlite3`.
 
 ## Démarrer sous Windows (PowerShell)
 
@@ -24,7 +24,7 @@ Secrétaires, définir un mot de passe via `manage.py changepassword secretaire1
 | Spécialités | `/accounts/specialites/` |
 | Rendez-vous | `/rdv/` |
 | Filtre des rendez-vous | `/rdv/rendez-vous/en-attente/` |
-| Exemple de paramètre dynamique | `/accounts/bonjour/3A17/` |
+| Exemple de paramètre dynamique | `/accounts/bonjour/3A9/` |
 | Administration et comptes utilisateurs | `/admin/` |
 | API REST | `/api/` |
 
