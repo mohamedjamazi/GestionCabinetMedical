@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | Cabinet médical{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+{% if patient %}<p>Patient : {{ patient }}</p>{% endif %}
+<form class="panel" method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="actions">
+        <button type="submit">Enregistrer</button>
+        <a href="{{ back_url }}">Retour</a>
+    </div>
+</form>
+{% endblock %}

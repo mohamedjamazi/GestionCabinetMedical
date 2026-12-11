@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Patient · {{ patient }}</h1>
+<div class="panel"><dl>
+    <dt>Identifiant</dt><dd>{{ patient.username }}</dd>
+    <dt>Prénom</dt><dd>{{ patient.first_name }}</dd>
+    <dt>Nom</dt><dd>{{ patient.last_name }}</dd>
+    <dt>CIN</dt><dd>{{ patient.national_id }}</dd>
+    <dt>Téléphone</dt><dd>{{ patient.phone }}</dd>
+    <dt>Naissance</dt><dd>{{ patient.birth_date|date:"d/m/Y" }}</dd>
+    <dt>E-mail</dt><dd>{{ patient.email|default:"Non renseigné" }}</dd>
+</dl></div>
+<div class="actions">
+    {% if perms.AppointmentApp.view_appointment %}<a href="{% url 'mes_rdv' patient.pk %}">Mes rendez-vous</a>{% endif %}
+    <a href="{% url 'patients_list' %}">Retour aux patients</a>
+</div>
+{% endblock %}

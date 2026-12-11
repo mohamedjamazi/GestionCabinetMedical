@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+{% if patient %}
+<h1>Mes rendez-vous · {{ patient }}</h1>
+<div class="actions">
+    {% if perms.AppointmentApp.add_appointment %}<a class="button" href="{% url 'appointment_create' patient.pk %}">Prendre un rendez-vous</a>{% endif %}
+    <a href="{% url 'patients_list' %}">Retour aux patients</a>
+</div>
+{% else %}
+<h1>Rendez-vous{% if status %} · {{ status }}{% endif %}</h1>
+<div class="actions" aria-label="Filtres par statut">
+    <a href="{% url 'appointments_list' %}">Tous</a>
+    <a href="{% url 'appointments_by_status' 'en-attente' %}">En attente</a>
+    <a href="{% url 'appointments_by_status' 'confirme' %}">Confirmés</a>
+    <a href="{% url 'appointments_by_status' 'annule' %}">Annulés</a>
+    <a href="{% url 'patients_list' %}">Choisir un patient</a>
+</div>
+{% endif %}
+{% include "appointment/table.html" %}
+{% endblock %}

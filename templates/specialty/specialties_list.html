@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Liste des spécialités</h1>
+{% if user.is_staff and perms.AccountApp.add_specialty %}
+<div class="actions"><a class="button" href="{% url 'specialty_create' %}">Ajouter une spécialité</a></div>
+{% endif %}
+<div class="table-wrap"><table>
+    <thead><tr><th scope="col">Nom</th><th scope="col">Actions</th></tr></thead>
+    <tbody>
+    {% for specialty in object_list %}
+    <tr><td>{{ specialty.name }}</td><td>
+        <a href="{% url 'specialty_detail' specialty.pk %}">Détails</a>
+        {% if user.is_staff and perms.AccountApp.change_specialty %}<a href="{% url 'specialty_update' specialty.pk %}">Modifier</a>{% endif %}
+        {% if user.is_staff and perms.AccountApp.delete_specialty %}<a href="{% url 'specialty_delete' specialty.pk %}">Supprimer</a>{% endif %}
+    </td></tr>
+    {% empty %}<tr><td colspan="2">Aucune spécialité enregistrée.</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+{% endblock %}

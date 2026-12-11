@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Médecin · {{ doctor }}</h1>
+<div class="panel"><dl>
+    <dt>Identifiant</dt><dd>{{ doctor.username }}</dd>
+    <dt>Prénom</dt><dd>{{ doctor.first_name }}</dd>
+    <dt>Nom</dt><dd>{{ doctor.last_name }}</dd>
+    <dt>Téléphone</dt><dd>{{ doctor.phone }}</dd>
+    <dt>E-mail</dt><dd>{{ doctor.email|default:"Non renseigné" }}</dd>
+    <dt>Licence</dt><dd>{{ doctor.license_number }}</dd>
+    <dt>Spécialités</dt><dd>{{ doctor.specialties.all|join:", "|default:"Aucune" }}</dd>
+</dl></div>
+{% if user.is_staff and perms.AccountApp.view_patient and perms.AppointmentApp.view_appointment %}
+<h2>Rendez-vous et patients</h2>
+{% include "appointment/table.html" %}
+{% endif %}
+<p><a href="{% url 'doctor_list_view' %}">Retour aux médecins</a></p>
+{% endblock %}

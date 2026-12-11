@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Gestion des rendez-vous</h1>
+<p>Choisissez un patient pour consulter ses rendez-vous ou prendre un nouveau rendez-vous.</p>
+<div class="actions"><a class="button" href="{% url 'patients_list' %}">Voir les patients</a></div>
+{% endblock %}

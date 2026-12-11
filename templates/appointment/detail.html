@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Détail du rendez-vous</h1>
+<div class="panel"><dl>
+    <dt>Patient</dt><dd>{{ rdv.patient }}</dd>
+    <dt>Médecin</dt><dd>{{ rdv.doctor }}</dd>
+    <dt>Date</dt><dd>{{ rdv.appointment_date|date:"d/m/Y H:i" }}</dd>
+    <dt>Durée</dt><dd>{{ rdv.duration_minutes }} min</dd>
+    <dt>Statut</dt><dd>{{ rdv.get_status_display }}</dd>
+    <dt>Motif</dt><dd>{{ rdv.reason|linebreaksbr }}</dd>
+    <dt>Ordonnance</dt><dd>{% if rdv.prescription %}<a href="{% url 'appointment_prescription' rdv.pk %}">Télécharger le PDF</a>{% else %}Aucune ordonnance{% endif %}</dd>
+</dl>
+<a href="{% url 'mes_rdv' rdv.patient_id %}">Mes rendez-vous</a>
+</div>
+{% endblock %}
