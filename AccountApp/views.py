@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import permission_required
 from django.http import HttpResponse
@@ -6,12 +7,25 @@ from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
 from .access import StaffPermissionMixin
-from .forms import DoctorForm, PatientForm
+from .forms import DoctorForm, PatientCreationForm, PatientForm
 from .models import Doctor, Patient, Specialty
 
 
 def bonjour(request, classe):
     return HttpResponse(f"Bonjour {classe}", content_type="text/plain; charset=utf-8")
+
+
+class RegisterView(CreateView):
+    """Inscription publique : crée uniquement un compte patient."""
+
+    form_class = PatientCreationForm
+    template_name = "registration/register.html"
+    success_url = reverse_lazy("login")
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, "Votre compte a été créé. Vous pouvez vous connecter.")
+        return response
 
 
 def doctors_list(request):

@@ -14,6 +14,11 @@ class AppointmentForm(forms.ModelForm):
             ),
         }
 
+    def __init__(self, *args, specialty=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if specialty is not None:
+            self.fields["doctor"].queryset = specialty.doctors.all()
+
     def clean(self):
         cleaned = super().clean()
         date = cleaned.get("appointment_date")

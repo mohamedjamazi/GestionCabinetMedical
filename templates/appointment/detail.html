@@ -10,6 +10,6 @@
     <dt>Motif</dt><dd>{{ rdv.reason|linebreaksbr }}</dd>
     <dt>Ordonnance</dt><dd>{% if rdv.prescription %}<a href="{% url 'appointment_prescription' rdv.pk %}">Télécharger le PDF</a>{% else %}Aucune ordonnance{% endif %}</dd>
 </dl>
-<a href="{% url 'mes_rdv' rdv.patient_id %}">Mes rendez-vous</a>
+<a href="{% if back_url %}{{ back_url }}{% else %}{% url 'mes_rdv' rdv.patient_id %}{% endif %}">Mes rendez-vous</a>
 </div>
 {% endblock %}

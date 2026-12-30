@@ -1,7 +1,23 @@
 from django import forms
+from django.contrib.auth.forms import UserCreationForm
 from django.db import transaction
 
 from .models import Doctor, Patient
+
+
+class PatientCreationForm(UserCreationForm):
+    """Inscription d'un patient avec mot de passe (site et administration)."""
+
+    class Meta(UserCreationForm.Meta):
+        model = Patient
+        fields = ("username", "first_name", "last_name", "email", "national_id", "phone", "birth_date")
+        widgets = {"birth_date": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})}
+
+
+class DoctorCreationForm(UserCreationForm):
+    class Meta(UserCreationForm.Meta):
+        model = Doctor
+        fields = ("username", "license_number", "phone")
 
 
 class AccountProfileForm(forms.ModelForm):

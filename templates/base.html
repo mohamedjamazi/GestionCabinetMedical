@@ -41,11 +41,15 @@
 <nav aria-label="Navigation principale">
     <a href="{% url 'home' %}">Cabinet médical</a>
     <a href="{% url 'doctor_list_view' %}">Médecins</a>
-    <a href="{% url 'patients_list' %}">Patients</a>
+    {% if user.is_staff %}<a href="{% url 'patients_list' %}">Patients</a>{% endif %}
     <a href="{% url 'specialties_list' %}">Spécialités</a>
-    <a href="{% url 'appointments_list' %}">Rendez-vous</a>
-    <a href="{% url 'admin:index' %}">Administration</a>
+    {% if user.is_staff %}<a href="{% url 'appointments_list' %}">Rendez-vous</a>{% endif %}
+    {% if user.patient %}
+    <a href="{% url 'my_appointments' %}">Mes rendez-vous</a>
+    <a href="{% url 'my_appointment_create' %}">Prendre rendez-vous</a>
+    {% endif %}
+    {% if user.is_staff or not user.is_authenticated %}<a href="{% url 'admin:index' %}">Administration</a>{% endif %}
 </nav>
-<main>{% block content %}{% endblock %}</main>
+<main>{% for message in messages %}<p class="badge" role="status">{{ message }}</p>{% endfor %}{% block content %}{% endblock %}</main>
 </body>
 </html>

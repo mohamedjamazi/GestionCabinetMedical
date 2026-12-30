@@ -1,6 +1,22 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Gestion des rendez-vous</h1>
+<h1>Hello Page</h1>
+<ul>
+    {% if user.is_authenticated %}
+    <li>Hello, {{ user.username }}</li>
+    <li>
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit">Logout</button>
+        </form>
+    </li>
+    {% else %}
+    <li><a href="{% url 'login' %}">Login</a></li>
+    <li><a href="{% url 'register' %}">Register</a></li>
+    {% endif %}
+</ul>
+{% if user.is_staff %}
 <p>Choisissez un patient pour consulter ses rendez-vous ou prendre un nouveau rendez-vous.</p>
 <div class="actions"><a class="button" href="{% url 'patients_list' %}">Voir les patients</a></div>
+{% endif %}
 {% endblock %}
