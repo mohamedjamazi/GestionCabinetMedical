@@ -1,6 +1,7 @@
 """Tests des exigences III.2 à IV.16 de l'étude de cas, par requêtes HTTP réelles."""
 import tempfile
 from datetime import date, timedelta
+from zoneinfo import ZoneInfo
 
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
@@ -173,6 +174,15 @@ class PatientSpaceTests(BaseTestCase):
         past = {**data, "appointment_date": self.local_input(timezone.now() - timedelta(days=1))}
         self.assertContains(self.client.post(url, past), "dans le futur")
         self.assertEqual(Appointment.objects.count(), 1)
+
+    def test_booking_uses_tunis_time(self):
+        tunis_now = timezone.now().astimezone(ZoneInfo("Africa/Tunis"))
+        url = reverse("my_appointment_create")
+        for minutes, count in ((-30, 0), (30, 1)):
+            typed = (tunis_now + timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M")
+            self.client.post(url, {"doctor": self.doctor.pk, "appointment_date": typed, "reason": "Heure locale"})
+            self.assertEqual(Appointment.objects.count(), count)
+        self.assertContains(self.client.get(reverse("my_appointments")), (tunis_now + timedelta(minutes=30)).strftime("%d/%m/%Y %H:%M"))
 
     def test_iv8_iv9_list_and_detail_are_private_and_sorted(self):
         late, early = self.rdv(days=5), self.rdv(days=2)
