@@ -1,0 +1,14 @@
+{% extends "crud/form.html" %}
+{% block content %}
+<form class="actions" method="get">
+    <label for="specialty">Spécialité</label>
+    <select id="specialty" name="specialty">
+        <option value="">Toutes</option>
+        {% for specialty in specialties %}
+        <option value="{{ specialty.pk }}"{% if specialty == selected_specialty %} selected{% endif %}>{{ specialty }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit">Filtrer les médecins</button>
+</form>
+{{ block.super }}
+{% endblock %}

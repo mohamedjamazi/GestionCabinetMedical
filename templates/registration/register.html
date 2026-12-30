@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Inscription | Cabinet médical{% endblock %}
+{% block content %}
+<h1>Créer un compte patient</h1>
+<form class="panel" method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="actions">
+        <button type="submit">S'inscrire</button>
+        <a href="{% url 'login' %}">J'ai déjà un compte</a>
+    </div>
+</form>
+{% endblock %}

@@ -54,7 +54,7 @@ class AppointmentCRUDTests(TestCase):
 
     def test_secretary_permissions_and_private_api(self):
         self.assertEqual(self.client.get(reverse("api-root")).status_code, 200)
-        self.assertEqual(self.client.get(reverse("appointment-list")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("appointment-list")).status_code, 401)
         call_command("donnees_demo", verbosity=0)
         call_command("donnees_demo", verbosity=0)
         self.assertEqual(Appointment.objects.count(), 10)

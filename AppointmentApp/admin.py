@@ -1,12 +1,13 @@
 from datetime import timedelta
 
 from django.contrib import admin, messages
+from django.db.models import Sum
 from django.utils import timezone
 
 from .models import Appointment
 
 
-class AppointmentInline(admin.StackedInline):
+class AppointmentInline(admin.TabularInline):
     model = Appointment
     extra = 0
     can_delete = False
@@ -58,7 +59,9 @@ class AppointmentAdmin(admin.ModelAdmin):
         "patient",
         "duration_minutes",
         "status",
+        "doctor_confirmed_minutes_today",
     )
+    list_per_page = 20
     list_filter = ("status", "doctor", DateRangeFilter)
     search_fields = (
         "doctor__username",
@@ -82,6 +85,14 @@ class AppointmentAdmin(admin.ModelAdmin):
         ("Suivi", {"fields": ("created_at", "updated_at")}),
     )
     actions = ("confirm_appointments", "cancel_appointments")
+
+    @admin.display(description="Minutes confirmées du médecin aujourd'hui")
+    def doctor_confirmed_minutes_today(self, obj):
+        return Appointment.objects.filter(
+            doctor_id=obj.doctor_id,
+            status=Appointment.Status.CONFIRMED,
+            appointment_date__date=timezone.localdate(),
+        ).aggregate(total=Sum("duration_minutes"))["total"] or 0
 
     @admin.action(permissions=["change"], description="Confirmer les rendez-vous sélectionnés")
     def confirm_appointments(self, request, queryset):

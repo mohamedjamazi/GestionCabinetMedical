@@ -1,7 +1,8 @@
 from functools import cached_property
 
 from django.contrib.admin.views.decorators import staff_member_required
-from django.contrib.auth.decorators import permission_required
+from django.contrib.auth.decorators import login_required, permission_required
+from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -66,16 +67,18 @@ def detail_rdv(request, patient_id, rdv_id):
     return render(request, "appointment/detail.html", {"rdv": rdv, "patient": rdv.patient})
 
 
-@staff_member_required
-@permission_required("AppointmentApp.view_appointment", raise_exception=True)
+@login_required
 def prescription(request, pk=None, filename=None):
-    if pk is not None:
-        file = get_object_or_404(Appointment, pk=pk).prescription
-    else:
-        rdv = Appointment.objects.filter(prescription=f"prescriptions/{filename}").first()
-        file = rdv.prescription if rdv else None
-    if not file:
+    """Accessible au patient et au médecin du rendez-vous, et au personnel autorisé."""
+    lookup = {"pk": pk} if pk is not None else {"prescription": f"prescriptions/{filename}"}
+    rdv = Appointment.objects.filter(**lookup).first()
+    user = request.user
+    is_participant = rdv is not None and user.pk in (rdv.patient_id, rdv.doctor_id)
+    if not is_participant and not (user.is_staff and user.has_perm("AppointmentApp.view_appointment")):
+        raise PermissionDenied
+    if rdv is None or not rdv.prescription:
         raise Http404
+    file = rdv.prescription
     try:
         return FileResponse(file.open("rb"), content_type="application/pdf", as_attachment=True)
     except FileNotFoundError as exc:
@@ -87,13 +90,14 @@ class PatientAppointmentMixin:
     def patient(self):
         return get_object_or_404(Patient, pk=self.kwargs["patient_id"])
 
+    def get_back_url(self):
+        return reverse("mes_rdv", args=[self.patient.pk])
+
     def get_context_data(self, **kwargs):
-        return super().get_context_data(
-            patient=self.patient, back_url=reverse("mes_rdv", args=[self.patient.pk]), **kwargs
-        )
+        return super().get_context_data(patient=self.patient, back_url=self.get_back_url(), **kwargs)
 
     def get_success_url(self):
-        return reverse("mes_rdv", args=[self.patient.pk])
+        return self.get_back_url()
 
 
 class AppointmentFormMixin(PatientAppointmentMixin):
@@ -112,8 +116,7 @@ class AppointmentFormMixin(PatientAppointmentMixin):
             return self.form_invalid(form)
 
 
-class PrendreRdv(StaffPermissionMixin, AppointmentFormMixin, CreateView):
-    permission_required = "AppointmentApp.add_appointment"
+class AppointmentCreateBase(AppointmentFormMixin, CreateView):
     model = Appointment
     form_class = AppointmentForm
     extra_context = {"title": "Prendre un rendez-vous"}
@@ -123,8 +126,11 @@ class PrendreRdv(StaffPermissionMixin, AppointmentFormMixin, CreateView):
         return super().form_valid(form)
 
 
-class UpdateRdv(StaffPermissionMixin, AppointmentFormMixin, UpdateView):
-    permission_required = "AppointmentApp.change_appointment"
+class PrendreRdv(StaffPermissionMixin, AppointmentCreateBase):
+    permission_required = "AppointmentApp.add_appointment"
+
+
+class AppointmentUpdateBase(AppointmentFormMixin, UpdateView):
     model = Appointment
     form_class = AppointmentUpdateForm
     extra_context = {"title": "Modifier le rendez-vous"}
@@ -138,6 +144,10 @@ class UpdateRdv(StaffPermissionMixin, AppointmentFormMixin, UpdateView):
     @transaction.atomic
     def post(self, request, *args, **kwargs):
         return super().post(request, *args, **kwargs)
+
+
+class UpdateRdv(StaffPermissionMixin, AppointmentUpdateBase):
+    permission_required = "AppointmentApp.change_appointment"
 
 
 class DeleteRdv(StaffPermissionMixin, PatientAppointmentMixin, DeleteView):
@@ -154,12 +164,15 @@ class DeleteRdv(StaffPermissionMixin, PatientAppointmentMixin, DeleteView):
         return self.success_url
 
 
+def cancel_appointment(rdv):
+    Appointment.objects.filter(pk=rdv.pk).exclude(status=Appointment.Status.CANCELLED).update(
+        status=Appointment.Status.CANCELLED, updated_at=timezone.now()
+    )
+
+
 @require_POST
 @staff_member_required
 @permission_required("AppointmentApp.change_appointment", raise_exception=True)
 def cancel_rdv(request, patient_id, pk):
-    rdv = get_object_or_404(Appointment, pk=pk, patient_id=patient_id)
-    Appointment.objects.filter(pk=rdv.pk).exclude(status=Appointment.Status.CANCELLED).update(
-        status=Appointment.Status.CANCELLED, updated_at=timezone.now()
-    )
+    cancel_appointment(get_object_or_404(Appointment, pk=pk, patient_id=patient_id))
     return redirect("mes_rdv", patient_id=patient_id)
